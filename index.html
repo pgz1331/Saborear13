@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SABOREAR | LANCHES - Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;700&family=Yellowtail&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg: #0A0A0A;
+            --card-bg: #141414;
+            --primary: #E31B23;
+            --gold: #FFD700;
+            --white: #FFFFFF;
+            --gray: #A0A0A0;
+            --success: #25D366;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        body { background: var(--bg); color: var(--white); overflow-x: hidden; }
+        h1, h2, h3, .nav-link, .btn-order { font-family: 'Bebas Neue', sans-serif; letter-spacing: 1px; }
+
+        header {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(10px);
+            padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid #222;
+        }
+
+        .logo { font-size: 1.8rem; color: var(--primary); }
+        .logo span { color: var(--gold); }
+
+        nav ul { display: flex; list-style: none; gap: 20px; }
+        .nav-link { color: var(--white); text-decoration: none; cursor: pointer; font-size: 1.2rem; transition: 0.3s; }
+        .nav-link.active { color: var(--gold); }
+
+        section { display: none; padding: 120px 5% 50px; min-height: 100vh; animation: fadeIn 0.4s; }
+        section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .grid-products {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px; margin-top: 30px;
+        }
+
+        .card {
+            background: var(--card-bg); border-radius: 12px; overflow: hidden;
+            border: 1px solid #222; transition: 0.3s; position: relative;
+            display: flex; flex-direction: column;
+        }
+        .card:hover { transform: translateY(-5px); border-color: var(--primary); }
+
+        .card-img { width: 100%; height: 200px; object-fit: cover; filter: brightness(0.8); }
+        .card-info { padding: 1.5rem; flex-grow: 1; display: flex; flex-direction: column; }
+        .card-price { color: var(--gold); font-size: 1.6rem; font-weight: bold; margin-bottom: 10px; }
+        
+        .options-box { background: #1a1a1a; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.85rem; }
+        .options-box label { display: block; margin-bottom: 8px; color: var(--gold); font-weight: bold; }
+        
+        select, input[type="text"] { 
+            width: 100%; background: #222; border: 1px solid #333; color: white; padding: 10px; border-radius: 5px; margin-bottom: 10px; outline: none;
+        }
+
+        .add-btn {
+            background: var(--primary); color: white; border: none; width: 100%;
+            padding: 14px; border-radius: 5px; cursor: pointer; transition: 0.3s;
+            font-family: 'Bebas Neue'; font-size: 1.2rem; margin-top: auto;
+        }
+        .add-btn:hover { background: #ff1e26; }
+
+        #cart-sidebar {
+            position: fixed; right: -400px; top: 0; width: 350px; height: 100vh;
+            background: #0d0d0d; z-index: 2000; transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1); padding: 2rem;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.8); display: flex; flex-direction: column;
+        }
+        #cart-sidebar.open { right: 0; }
+        .cart-items { flex-grow: 1; overflow-y: auto; margin-top: 20px; padding-right: 5px; }
+        .cart-item { border-bottom: 1px solid #222; padding: 15px 0; display: flex; justify-content: space-between; font-size: 0.9rem; }
+        .cart-total { font-size: 1.8rem; color: var(--gold); padding: 15px 0; text-align: right; font-family: 'Bebas Neue'; }
+
+        .cart-toggle {
+            position: fixed; bottom: 30px; right: 110px; background: var(--gold);
+            width: 65px; height: 65px; border-radius: 50%; display: flex; 
+            align-items: center; justify-content: center; color: black; font-size: 1.5rem;
+            cursor: pointer; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+        .cart-count { position: absolute; top: -5px; right: -5px; background: var(--primary); color: white; font-size: 0.8rem; padding: 4px 8px; border-radius: 50%; border: 2px solid var(--bg); }
+
+        .float-wa { position: fixed; bottom: 30px; right: 30px; background: #25D366; width: 65px; height: 65px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+
+        @media (max-width: 480px) { #cart-sidebar { width: 100%; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">SABOREAR | <span>LANCHES</span></div>
+        <nav>
+            <ul>
+                <li><a class="nav-link active" onclick="showSection('home', this)">Home</a></li>
+                <li><a class="nav-link" onclick="showSection('cardapio', this)">Cardápio</a></li>
+                <li><a class="nav-link" onclick="showSection('contato', this)">Contato</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="home" class="active">
+        <div style="text-align: center; padding: 100px 0;">
+            <span class="cursive" style="font-family: 'Yellowtail'; color: var(--gold); font-size: 2rem;">Experiência Gourmet</span>
+            <h1 style="font-size: 5rem; line-height: 0.9; margin: 20px 0;">SABORES<br>QUE MARCAM</h1>
+            <p style="color: var(--gray); font-size: 1.2rem; max-width: 600px; margin: 0 auto 40px;">O melhor lanche na baguete com porções crocantes e atendimento exclusivo.</p>
+            <button class="add-btn" style="max-width: 250px; margin: 0 auto;" onclick="showSection('cardapio', document.querySelectorAll('.nav-link')[1])">Ir para o Cardápio</button>
+        </div>
+    </section>
+
+    <section id="cardapio">
+        <h2 style="font-size: 3rem; text-align: center; margin-bottom: 40px;">Nosso Cardápio</h2>
+        <div class="grid-products" id="product-container"></div>
+    </section>
+
+    <section id="contato">
+        <h2 style="font-size: 3rem; text-align: center;">Atendimento</h2>
+        <div style="max-width: 600px; margin: 40px auto; text-align: center; background: var(--card-bg); padding: 40px; border-radius: 20px; border: 1px solid #222;">
+            <i class="fab fa-whatsapp" style="font-size: 4rem; color: var(--success); margin-bottom: 20px;"></i>
+            <h3 style="font-size: 2rem; margin-bottom: 10px;">WhatsApp</h3>
+            <p style="font-size: 1.5rem; color: var(--gold); font-weight: bold;">+55 19 99368-4149</p>
+            <p style="color: var(--gray); margin-top: 20px;">Terça a Domingo: 18h às 23h</p>
+            <a href="https://wa.me/5519993684149" target="_blank" class="add-btn" style="display: inline-block; text-decoration: none; margin-top: 20px;">Chamar Agora</a>
+        </div>
+    </section>
+
+    <div id="cart-sidebar">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; padding-bottom: 15px;">
+            <h3 style="font-size: 1.8rem;">Seu Pedido</h3>
+            <i class="fas fa-times" onclick="toggleCart()" style="cursor: pointer; font-size: 1.5rem; color: var(--gray);"></i>
+        </div>
+        
+        <div class="cart-items" id="cart-list"></div>
+
+        <div class="cart-total">Total: R$ <span id="total-val">0.00</span></div>
+        
+        <div class="options-box" style="margin-top: 0;">
+            <label>NOME DO CLIENTE:</label>
+            <input type="text" id="client-name" placeholder="Digite seu nome">
+            
+            <label>FORMA DE PAGAMENTO:</label>
+            <select id="payment-method" onchange="togglePixInfo()">
+                <option value="Pix">Pix</option>
+                <option value="Dinheiro">Dinheiro</option>
+            </select>
+            <div id="pix-info" style="font-size: 0.75rem; color: var(--success); margin-bottom: 10px;">
+                Chave Pix: <strong>+55 19 98959-7291</strong>
+            </div>
+        </div>
+
+        <button class="add-btn" style="background: var(--success);" onclick="finishOrder()">
+            <i class="fab fa-whatsapp"></i> ENVIAR PARA O WHATSAPP
+        </button>
+    </div>
+
+    <div class="cart-toggle" onclick="toggleCart()">
+        <i class="fas fa-shopping-basket"></i>
+        <span class="cart-count" id="count-ui">0</span>
+    </div>
+
+    <a href="https://wa.me/5519993684149" class="float-wa" target="_blank"><i class="fab fa-whatsapp"></i></a>
+
+    <script>
+        const products = [
+            { id: 1, name: "Baguete de Pernil", price: 40, category: "lanche", img: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=600" },
+            { id: 2, name: "Baguete de Costela", price: 40, category: "lanche", img: "https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=600" },
+            { id: 3, name: "Baguete de Frango", price: 40, category: "lanche", img: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=600" },
+            { id: 4, name: "Baguete de Linguiça", price: 40, category: "lanche", img: "https://images.unsplash.com/photo-1541544741938-0af808871cc0?w=600" },
+            { id: 5, name: "Porção Frango Crispy", price: 45, category: "porcao_frango", img: "https://images.unsplash.com/photo-1562967914-608f82629710?w=600" },
+            { id: 6, name: "Batata Frita Tradicional", price: 20, isBatata: true, img: "https://images.unsplash.com/photo-1573016608964-84d81217317f?w=600" },
+            { id: 7, name: "Batata com Cheddar & Bacon", price: 26, isBatata: true, img: "https://images.unsplash.com/photo-1585109649139-366815a0d713?w=600" },
+            { id: 8, name: "Coca-Cola Original", price: 10, category: "bebida", img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=600" },
+            { id: 9, name: "Coca-Cola Zero", price: 10, category: "bebida", img: "https://images.unsplash.com/photo-1554866585-cd94860890b7?w=600" },
+            { id: 10, name: "Suco Del Valle Uva", price: 10, category: "bebida", img: "https://images.unsplash.com/photo-1600271886332-692864f1bc02?w=600" },
+            { id: 11, name: "Suco Del Valle Manga", price: 10, category: "bebida", img: "https://images.unsplash.com/photo-1622597467827-43f054326e1c?w=600" }
+        ];
+
+        let cart = [];
+
+        function renderProducts() {
+            const container = document.getElementById('product-container');
+            container.innerHTML = products.map(p => `
+                <div class="card">
+                    <img src="${p.img}" class="card-img">
+                    <div class="card-info">
+                        <div class="card-price" id="display-price-${p.id}">R$ ${p.price.toFixed(2)}</div>
+                        <h3>${p.name}</h3>
+                        
+                        <div class="options-box">
+                            ${p.isBatata ? `
+                                <label>Tamanho:</label>
+                                <select id="size-${p.id}" onchange="updateLivePrice(${p.id})">
+                                    <option value="P">Pequena (P) - R$ ${p.price.toFixed(2)}</option>
+                                    <option value="G">Grande (G) - R$ ${(p.name.includes('Cheddar') ? 48 : 38).toFixed(2)}</option>
+                                </select>
+                            ` : ''}
+
+                            ${p.category === 'lanche' ? `
+                                <label>Salada:</label>
+                                <select id="salad-${p.id}">
+                                    <option value="Alface">Alface</option>
+                                    <option value="Rúcula">Rúcula</option>
+                                </select>
+                            ` : ''}
+
+                            ${(p.category === 'lanche' || p.category === 'porcao_frango') ? `
+                                <label>Adicionais (+R$ 5,00):</label>
+                                <div style="display:flex; gap:10px; flex-wrap:wrap">
+                                    <label style="font-size:11px"><input type="checkbox" class="extra-${p.id}" value="Cheddar"> Cheddar</label>
+                                    <label style="font-size:11px"><input type="checkbox" class="extra-${p.id}" value="Catupiry"> Catupiry</label>
+                                    <label style="font-size:11px"><input type="checkbox" class="extra-${p.id}" value="Bacon"> Bacon</label>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <button class="add-btn" onclick="addToCart(${p.id})">Adicionar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateLivePrice(id) {
+            const product = products.find(p => p.id === id);
+            const size = document.getElementById(`size-${id}`).value;
+            const priceDisplay = document.getElementById(`display-price-${id}`);
+            let newPrice = (size === 'G') ? (product.name.includes('Cheddar') ? 48 : 38) : product.price;
+            priceDisplay.innerText = `R$ ${newPrice.toFixed(2)}`;
+        }
+
+        function togglePixInfo() {
+            const method = document.getElementById('payment-method').value;
+            document.getElementById('pix-info').style.display = (method === 'Pix') ? 'block' : 'none';
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            let finalPrice = product.price;
+            let details = [];
+
+            if(product.isBatata) {
+                const size = document.getElementById(`size-${id}`).value;
+                if(size === 'G') finalPrice = (product.name.includes('Cheddar') ? 48 : 38);
+                details.push(`Tam: ${size}`);
+            }
+
+            if(product.category === 'lanche') {
+                details.push(`Salada: ${document.getElementById(`salad-${id}`).value}`);
+            }
+
+            const checkboxes = document.querySelectorAll(`.extra-${id}:checked`);
+            checkboxes.forEach(cb => {
+                details.push(`+ ${cb.value}`);
+                finalPrice += 5;
+            });
+
+            cart.push({ name: product.name, price: finalPrice, details: details.join(' | ') });
+            updateCartUI();
+            toggleCart(true);
+        }
+
+        function updateCartUI() {
+            const list = document.getElementById('cart-list');
+            list.innerHTML = cart.map((item, index) => `
+                <div class="cart-item">
+                    <div><strong>${item.name}</strong><br><small>${item.details}</small></div>
+                    <div style="display:flex; align-items:center; gap:10px">
+                        <span>R$ ${item.price.toFixed(2)}</span>
+                        <i class="fas fa-trash" style="color:var(--primary); cursor:pointer" onclick="removeItem(${index})"></i>
+                    </div>
+                </div>
+            `).join('');
+
+            const total = cart.reduce((acc, curr) => acc + curr.price, 0);
+            document.getElementById('total-val').innerText = total.toFixed(2);
+            document.getElementById('count-ui').innerText = cart.length;
+        }
+
+        function removeItem(index) { cart.splice(index, 1); updateCartUI(); }
+
+        function finishOrder() {
+            const name = document.getElementById('client-name').value;
+            const payment = document.getElementById('payment-method').value;
+            if(!name) return alert("Por favor, informe seu nome.");
+            if(cart.length === 0) return alert("Seu carrinho está vazio.");
+
+            let msg = `*🍔 NOVO PEDIDO - SABOREAR*\n\n`;
+            msg += `*Cliente:* ${name}\n`;
+            msg += `*Pagamento:* ${payment}\n`;
+            if(payment === 'Pix') msg += `_Chave Pix: +55 19 98959-7291_\n`;
+            msg += `--------------------------\n\n`;
+            
+            cart.forEach((item, i) => {
+                msg += `${i+1}. *${item.name}*\n   ${item.details}\n   Valor: R$ ${item.price.toFixed(2)}\n\n`;
+            });
+
+            const total = cart.reduce((acc, curr) => acc + curr.price, 0);
+            msg += `--------------------------\n`;
+            msg += `*TOTAL DO PEDIDO: R$ ${total.toFixed(2)}*`;
+
+            window.open(`https://wa.me/5519993684149?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function showSection(id, element) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            element.classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function toggleCart(forceOpen = false) {
+            const cartSide = document.getElementById('cart-sidebar');
+            if(forceOpen) cartSide.classList.add('open');
+            else cartSide.classList.toggle('open');
+        }
+
+        renderProducts();
+    </script>
+</body>
+</html>
